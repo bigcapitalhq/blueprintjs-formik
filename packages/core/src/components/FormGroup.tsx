@@ -3,20 +3,31 @@ import type { FieldProps } from 'formik';
 import {
   FormGroup as BPFormGroup,
   Intent,
-  FormGroupProps as BPFormGroupProps,
+  type FormGroupProps as BPFormGroupProps,
 } from '@blueprintjs/core';
-import { Field, FieldBaseProps } from './FieldBase';
+import { Field, type FieldBaseProps } from './FieldBase';
 
-export interface FormGroupProps extends BPFormGroupProps, Pick<FieldBaseProps, 'fastField'> {
-  name: string;
+export interface FormGroupProps
+  extends BPFormGroupProps,
+    Pick<
+      FieldBaseProps,
+      'name' | 'fastField' | 'shouldUpdate' | 'shouldUpdateDeps' | 'validate'
+    > {
   children: React.ReactElement;
 }
 
 interface FieldToFormGroupProps
-  extends Omit<FormGroupProps, 'fastField' | 'name'>,
+  extends BPFormGroupProps,
+    Pick<FieldBaseProps, 'shouldUpdate' | 'shouldUpdateDeps'>,
     Pick<FieldProps, 'field' | 'form'> {}
 
-const FieldToFormGroup = ({ field, form, children, ...props }: FieldToFormGroupProps) => {
+const FieldToFormGroup = ({
+  field,
+  form,
+  shouldUpdate,
+  shouldUpdateDeps,
+  ...props
+}: FieldToFormGroupProps) => {
   const { touched, error } = form.getFieldMeta(field.name);
   const showError = touched && !!error;
 
@@ -26,9 +37,7 @@ const FieldToFormGroup = ({ field, form, children, ...props }: FieldToFormGroupP
       intent={showError ? Intent.DANGER : Intent.NONE}
       helperText={showError ? error : ''}
       {...props}
-    >
-      {children}
-    </BPFormGroup>
+    />
   );
 };
 
@@ -37,6 +46,6 @@ const FieldToFormGroup = ({ field, form, children, ...props }: FieldToFormGroupP
  * @param   {FormGroupProps}
  * @returns {React.JSX}
  */
-export function FormGroup({ fastField, ...props }: FormGroupProps): JSX.Element {
-  return <Field {...props} fastField={fastField} component={FieldToFormGroup as React.ComponentType<any>} />;
+export function FormGroup(props: FormGroupProps): JSX.Element {
+  return <Field {...props} component={FieldToFormGroup} />;
 }
